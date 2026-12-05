@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AwesumView - Broadcast Yourself.</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #333333;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  a {
+    color: #0033cc;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  #page-wrapper {
+    width: 960px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+  }
+
+  #setup-warning {
+    display: none;
+    background: #fff3cd;
+    border: 1px solid #ffaa00;
+    color: #5c3a00;
+    padding: 8px 12px;
+    margin-top: 8px;
+    font-weight: bold;
+  }
+
+  #top-bar {
+    text-align: right;
+    font-size: 11px;
+    padding: 6px 0 4px 0;
+    color: #666666;
+  }
+
+  #top-bar a {
+    margin: 0 5px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  #header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0 10px 0;
+  }
+
+  #logo-box {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+  }
+
+  .logo-main {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: -1.5px;
+    color: #222222;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .logo-view {
+    background: linear-gradient(to bottom, #ff4b4b 0%, #cc0000 100%);
+    color: #ffffff;
+    padding: 2px 6px 3px 6px;
+    border-radius: 6px;
+    margin-left: 2px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+
+  .logo-tagline {
+    font-size: 10px;
+    color: #666666;
+    margin-top: 2px;
+    letter-spacing: 0.2px;
+  }
+
+  #search-form {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  #search-input {
+    width: 340px;
+    height: 26px;
+    border: 1px solid #999999;
+    padding: 2px 6px;
+    font-size: 13px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.12);
+  }
+
+  .glossy-btn {
+    height: 26px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #333333;
+    border: 1px solid #999999;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, #ffffff 0%, #dcdcdc 100%);
+    cursor: pointer;
+  }
+
+  .glossy-btn:hover {
+    border-color: #666666;
+    background: linear-gradient(to bottom, #ffffff 0%, #cccccc 100%);
+  }
+
+  #nav-bar {
+    height: 30px;
+    border: 1px solid #b5c6d8;
+    border-radius: 4px;
+    background: linear-gradient(to bottom, #eef4fa 0%, #c9d9ea 100%);
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .nav-tab {
+    padding: 0 18px;
+    height: 28px;
+    line-height: 28px;
+    font-weight: bold;
+    font-size: 13px;
+    color: #003399;
+    border-right: 1px solid #b5c6d8;
+    cursor: pointer;
+  }
+
+  .nav-tab:hover, .nav-tab.active {
+    background: linear-gradient(to bottom, #ffffff 0%, #dde8f3 100%);
+    color: #000000;
+  }
+
+  #auth-panel {
+    display: none;
+    background: #f9f9f9;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  #auth-columns {
+    display: flex;
+    gap: 24px;
+  }
+
+  .auth-box {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    padding: 12px;
+  }
+
+  .auth-box h2 {
+    font-size: 14px;
+    color: #003399;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #eeeeee;
+    padding-bottom: 4px;
+  }
+
+  .field-row {
+    margin-bottom: 8px;
+  }
+
+  .field-row label {
+    display: block;
+    font-weight: bold;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+
+  .field-row input {
+    width: 100%;
+    height: 26px;
+    border: 1px solid #999999;
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+  }
+
+  #auth-status {
+    margin-top: 8px;
+    font-weight: bold;
+    color: #cc0000;
+  }
+
+  #upload-panel {
+    display: none;
+    background: #f3f7fc;
+    border: 1px solid #b5c6d8;
+    border-radius: 4px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  #upload-panel h2 {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #003399;
+  }
+
+  .upload-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 520px;
+  }
+
+  .upload-grid input[type="text"],
+  .upload-grid textarea {
+    width: 100%;
+    border: 1px solid #999999;
+    padding: 5px 6px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+  }
+
+  #upload-status {
+    font-weight: bold;
+    color: #003399;
+    margin-top: 4px;
+  }
+
+  #watch-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  #left-column {
+    width: 640px;
+  }
+
+  #right-column {
+    width: 300px;
+  }
+
+  #video-title {
+    font-size: 19px;
+    font-weight: bold;
+    color: #000000;
+    margin-bottom: 8px;
+  }
+
+  #player-shell {
+    width: 640px;
+    background: #000000;
+    border: 1px solid #222222;
+  }
+
+  #video-screen {
+    width: 640px;
+    height: 360px;
+    background: #000000;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #html5-video {
+    width: 100%;
+    height: 100%;
+    display: none;
+    background: #000000;
+  }
+
+  #empty-screen {
+    color: #cccccc;
+    text-align: center;
+    padding: 20px;
+  }
+
+  #empty-screen h3 {
+    color: #ffffff;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+
+  #player-controls {
+    height: 28px;
+    background: linear-gradient(to bottom, #4c4c4c 0%, #1c1c1c 100%);
+    border-top: 1px solid #666666;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 8px;
+    color: #dddddd;
+    font-size: 11px;
+  }
+
+  .ctrl-btn {
+    background: linear-gradient(to bottom, #666666 0%, #2a2a2a 100%);
+    border: 1px solid #111111;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .ctrl-btn:hover {
+    background: linear-gradient(to bottom, #7a7a7a 0%, #3a3a3a 100%);
+  }
+
+  #progress-wrap {
+    flex: 1;
+    height: 8px;
+    background: #222222;
+    border: 1px solid #000000;
+    position: relative;
+    cursor: pointer;
+  }
+
+  #progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #cc0000;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  #hq-badge {
+    background: #cc0000;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  #action-bar {
+    border: 1px solid #cccccc;
+    border-top: none;
+    background: linear-gradient(to bottom, #f9f9f9 0%, #ececec 100%);
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  #rating-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stars {
+    display: inline-flex;
+    font-size: 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .star {
+    color: #cccccc;
+    text-shadow: 0 1px 0 #ffffff;
+  }
+
+  .star.active {
+    color: #f5b800;
+  }
+
+  #rating-text {
+    font-size: 11px;
+    color: #666666;
+  }
+
+  #action-links {
+    display: flex;
+    gap: 12px;
+    font-weight: bold;
+    font-size: 11px;
+  }
+
+  #views-box {
+    font-size: 13px;
+    color: #333333;
+  }
+
+  #views-count {
+    font-size: 17px;
+    font-weight: bold;
+    color: #000000;
+  }
+
+  .section-header {
+    font-size: 14px;
+    font-weight: bold;
+    color: #333333;
+    border-bottom: 1px solid #cccccc;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+  }
+
+  #comment-form {
+    background: #f4f4f4;
+    border: 1px solid #dddddd;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+
+  #comment-input {
+    width: 100%;
+    height: 54px;
+    border: 1px solid #aaaaaa;
+    padding: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    margin-bottom: 6px;
+    resize: vertical;
+  }
+
+  .comment-item {
+    border-bottom: 1px solid #eeeeee;
+    padding: 8px 0;
+  }
+
+  .comment-meta {
+    font-size: 11px;
+    color: #666666;
+    margin-bottom: 3px;
+  }
+
+  .comment-author {
+    font-weight: bold;
+    color: #0033cc;
+  }
+
+  #channel-box {
+    background: #eeeeee;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 14px;
+  }
+
+  #channel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  #channel-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #channel-avatar {
+    width: 46px;
+    height: 46px;
+    border: 1px solid #999999;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #ffffff;
+    font-size: 16px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  #subscribe-btn {
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #5c3a00;
+    border: 1px solid #cc8800;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, #ffe066 0%, #ffaa00 100%);
+    cursor: pointer;
+  }
+
+  #subscribe-btn.subscribed {
+    color: #444444;
+    border-color: #999999;
+    background: linear-gradient(to bottom, #f0f0f0 0%, #cccccc 100%);
+  }
+
+  #video-date {
+    font-size: 11px;
+    color: #666666;
+    margin-bottom: 6px;
+  }
+
+  #video-desc {
+    font-size: 12px;
+    color: #222222;
+    white-space: pre-line;
+  }
+
+  #desc-toggle {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #0033cc;
+  }
+
+  #related-box {
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 8px;
+    background: #ffffff;
+  }
+
+  .related-item {
+    display: flex;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid #eeeeee;
+    cursor: pointer;
+  }
+
+  .related-item:last-child {
+    border-bottom: none;
+  }
+
+  .related-item:hover .rel-title {
+    text-decoration: underline;
+  }
+
+  .rel-thumb {
+    width: 120px;
+    height: 68px;
+    border: 1px solid #999999;
+    background: linear-gradient(135deg, #232526, #414345);
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 11px;
+  }
+
+  .rel-meta {
+    display: flex;
+    flex-direction: column;
+    font-size: 11px;
+    color: #666666;
+  }
+
+  .rel-title {
+    font-size: 12px;
+    font-weight: bold;
+    color: #0033cc;
+    margin-bottom: 2px;
+    line-height: 1.25;
+  }
+
+  #footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid #cccccc;
+    text-align: center;
+    font-size: 11px;
+    color: #666666;
+  }
+</style>
+</head>
+<body>
+
+<div id="page-wrapper">
+  <div id="setup-warning">
+    Setup Required: Paste your SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY inside index.html to activate real email signups and video uploads.
+  </div>
+
+  <div id="top-bar">
+    <span id="guest-links">
+      <a onclick="toggleAuthPanel()">Create Account</a> |
+      <a onclick="toggleAuthPanel()">Sign In</a>
+    </span>
+    <span id="user-links" style="display:none;">
+      Signed in as <strong id="current-username" style="color:#000000;"></strong> |
+      <a onclick="toggleUploadPanel()">Upload Video</a> |
+      <a onclick="signOutUser()">Sign Out</a>
+    </span>
+  </div>
+
+  <div id="header">
+    <div id="logo-box" onclick="resetSearch()">
+      <div class="logo-main">Awesum<span class="logo-view">View</span></div>
+      <div class="logo-tagline">Broadcast Yourself™</div>
+    </div>
+
+    <form id="search-form" onsubmit="searchVideos(event)">
+      <input type="text" id="search-input" placeholder="Search AwesumView...">
+      <button type="submit" class="glossy-btn">Search</button>
+    </form>
+  </div>
+
+  <div id="nav-bar">
+    <div class="nav-tab active" onclick="selectNav(this, 'videos')">Videos</div>
+    <div class="nav-tab" onclick="selectNav(this, 'account')">My Account</div>
+    <div class="nav-tab" onclick="selectNav(this, 'upload')">Upload</div>
+  </div>
+
+  <div id="auth-panel">
+    <div id="auth-columns">
+      <div class="auth-box">
+        <h2>Create a Real AwesumView Account</h2>
+        <div class="hp-field">
+          <label>Leave blank</label>
+          <input type="text" id="reg-honeypot" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="field-row">
+          <label>Channel Username (3-20 letters/numbers)</label>
+          <input type="text" id="reg-username" maxlength="20" placeholder="Choose a username">
+        </div>
+        <div class="field-row">
+          <label>Real Email Address</label>
+          <input type="email" id="reg-email" placeholder="you@example.com">
+        </div>
+        <div class="field-row">
+          <label>Password (6+ characters)</label>
+          <input type="password" id="reg-password" placeholder="Create password">
+        </div>
+        <div class="field-row">
+          <label id="human-question-label">Human Check: What is 3 + 4?</label>
+          <input type="text" id="reg-human-answer" placeholder="Type the number">
+        </div>
+        <button class="glossy-btn" onclick="signUpUser()">Create Account</button>
+      </div>
+
+      <div class="auth-box">
+        <h2>Sign In to AwesumView</h2>
+        <div class="field-row">
+          <label>Email Address</label>
+          <input type="email" id="login-email" placeholder="you@example.com">
+        </div>
+        <div class="field-row">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter password">
+        </div>
+        <button class="glossy-btn" onclick="signInUser()">Sign In</button>
+      </div>
+    </div>
+    <div id="auth-status"></div>
+  </div>
+
+  <div id="upload-panel">
+    <h2>Upload a Video to AwesumView</h2>
+    <div id="upload-guest-msg" style="color:#cc0000; font-weight:bold;">
+      Only signed-in human members can upload. <a href="#" onclick="toggleAuthPanel(); return false;">Create an Account or Sign In</a> first.
+    </div>
+    <form id="upload-form" class="upload-grid" style="display:none;" onsubmit="uploadVideo(event)">
+      <div class="field-row">
+        <label>Video Title</label>
+        <input type="text" id="vid-title" required maxlength="100" placeholder="Enter video title">
+      </div>
+      <div class="field-row">
+        <label>Description</label>
+        <textarea id="vid-desc" rows="3" maxlength="1000" placeholder="Tell viewers about your video..."></textarea>
+      </div>
+      <div class="field-row">
+        <label>Select Video File (.mp4 or .webm, up to 50 MB)</label>
+        <input type="file" id="vid-file" accept="video/mp4,video/webm" required>
+      </div>
+      <button type="submit" class="glossy-btn" id="upload-submit-btn">Upload Video</button>
+      <div id="upload-status"></div>
+    </form>
+  </div>
+
+  <div id="watch-container">
+    <div id="left-column">
+      <h1 id="video-title">No Videos Uploaded Yet</h1>
+
+      <div id="player-shell">
+        <div id="video-screen">
+          <video id="html5-video" preload="metadata"></video>
+          <div id="empty-screen">
+            <h3>Welcome to AwesumView</h3>
+            <p>Click <strong>Create Account</strong> at the top right to sign up with a real email address, then click <strong>Upload</strong> to post the first video.</p>
+          </div>
+        </div>
+        <div id="player-controls">
+          <button class="ctrl-btn" id="play-pause-btn" onclick="togglePlay()">Play</button>
+          <div id="progress-wrap" onclick="seekVideo(event)">
+            <div id="progress-fill"></div>
+          </div>
+          <span id="time-display">0:00 / 0:00</span>
+          <span id="hq-badge">HQ</span>
+          <button class="ctrl-btn" onclick="toggleFullscreen()">Full</button>
+        </div>
+      </div>
+
+      <div id="action-bar">
+        <div id="rating-area">
+          <div class="stars" id="star-container">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <span id="rating-text">0 ratings</span>
+        </div>
+
+        <div id="action-links">
+          <a href="#" onclick="copyPageLink(); return false;">Share</a>
+        </div>
+
+        <div id="views-box">
+          Views: <span id="views-count">0</span>
+        </div>
+      </div>
+
+      <div class="section-header">Text Comments (<span id="comment-count">0</span>)</div>
+
+      <div id="comment-form">
+        <textarea id="comment-input" maxlength="500" placeholder="Sign in to respond to this video..."></textarea>
+        <button class="glossy-btn" onclick="postComment()">Post Comment</button>
+      </div>
+
+      <div id="comments-list"></div>
+    </div>
+
+    <div id="right-column">
+      <div id="channel-box">
+        <div id="channel-top">
+          <div id="channel-info">
+            <div id="channel-avatar">AV</div>
+            <div>
+              <div><strong id="channel-name" style="font-size:13px;">No Channel Selected</strong></div>
+              <div style="font-size:11px; color:#666666;" id="sub-count">AwesumView Member</div>
+            </div>
+          </div>
+          <button id="subscribe-btn" onclick="toggleSubscribe()">Subscribe</button>
+        </div>
+
+        <div id="video-date">Added: —</div>
+        <div id="video-desc">No description available.</div>
+        <span id="desc-toggle" onclick="toggleDescription()">less info</span>
+      </div>
+
+      <div id="related-box">
+        <div class="section-header">Uploaded Videos</div>
+        <div id="related-list">
+          <div style="color:#666666; padding:6px 0;">No videos uploaded yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    © 2009 AwesumView — Broadcast Yourself™
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://nepzxtyvegcducaklbpa.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MU-XJMDAXoig_GBqXadANg_ypqGhqEH";
+
+  let sb = null;
+  let currentUser = null;
+  let allVideos = [];
+  let activeVideo = null;
+  let descExpanded = true;
+  let subscribed = false;
+  let expectedHumanAnswer = 0;
+  const pageLoadedAt = Date.now();
+
+  const videoEl = document.getElementById("html5-video");
+  const emptyScreen = document.getElementById("empty-screen");
+
+  function generateHumanChallenge() {
+    const a = Math.floor(Math.random() * 8) + 2;
+    const b = Math.floor(Math.random() * 8) + 2;
+    expectedHumanAnswer = a + b;
+    document.getElementById("human-question-label").textContent =
+      `Human Check: What is ${a} + ${b}?`;
+    document.getElementById("reg-human-answer").value = "";
+  }
+
+  generateHumanChallenge();
+
+  if (SUPABASE_URL.startsWith("http") && SUPABASE_PUBLISHABLE_KEY.length > 15) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  } else {
+    document.getElementById("setup-warning").style.display = "block";
+  }
+
+  async function initApp() {
+    if (!sb) return;
+
+    const { data: { session } } = await sb.auth.getSession();
+    updateAuthState(session ? session.user : null);
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      updateAuthState(session ? session.user : null);
+    });
+
+    await fetchVideos();
+  }
+
+  function updateAuthState(user) {
+    currentUser = user;
+    const guestLinks = document.getElementById("guest-links");
+    const userLinks = document.getElementById("user-links");
+    const uploadGuestMsg = document.getElementById("upload-guest-msg");
+    const uploadForm = document.getElementById("upload-form");
+    const commentInput = document.getElementById("comment-input");
+
+    if (user) {
+      const uname = (user.user_metadata && user.user_metadata.username) || user.email.split("@")[0];
+      document.getElementById("current-username").textContent = uname;
+      guestLinks.style.display = "none";
+      userLinks.style.display = "inline";
+      uploadGuestMsg.style.display = "none";
+      uploadForm.style.display = "flex";
+      commentInput.placeholder = "Posting as " + uname + "...";
+      document.getElementById("auth-panel").style.display = "none";
+    } else {
+      guestLinks.style.display = "inline";
+      userLinks.style.display = "none";
+      uploadGuestMsg.style.display = "block";
+      uploadForm.style.display = "none";
+      commentInput.placeholder = "Sign in to respond to this video...";
+    }
+  }
+
+  async function signUpUser() {
+    if (!sb) return;
+    const honeypot = document.getElementById("reg-honeypot").value;
+    const username = document.getElementById("reg-username").value.trim();
+    const email = document.getElementById("reg-email").value.trim();
+    const password = document.getElementById("reg-password").value;
+    const humanAns = parseInt(document.getElementById("reg-human-answer").value.trim(), 10);
+    const statusEl = document.getElementById("auth-status");
+
+    if (honeypot !== "" || Date.now() - pageLoadedAt < 2500) {
+      statusEl.textContent = "Automated signup blocked.";
+      return;
+    }
+
+    if (humanAns !== expectedHumanAnswer) {
+      statusEl.textContent = "Human Check failed. Solve the math question to prove you are not a bot.";
+      generateHumanChallenge();
+      return;
+    }
+
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+      statusEl.textContent = "Username must be 3-20 characters using only letters, numbers, or underscores.";
+      return;
+    }
+
+    if (!email.includes("@") || password.length < 6) {
+      statusEl.textContent = "Enter a real email address and a password of at least 6 characters.";
+      return;
+    }
+
+    statusEl.textContent = "Creating account...";
+    const { data, error } = await sb.auth.signUp({
+      email: email,
+      password: password,
+      options: { data: { username: username } }
+    });
+
+    generateHumanChallenge();
+
+    if (error) {
+      statusEl.textContent = "Signup error: " + error.message;
+    } else if (data.session) {
+      statusEl.textContent = "";
+    } else {
+      statusEl.textContent = "Verification email sent! Click the link in your email inbox, then Sign In.";
+    }
+  }
+
+  async function signInUser() {
+    if (!sb) return;
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+    const statusEl = document.getElementById("auth-status");
+
+    statusEl.textContent = "Signing in...";
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      statusEl.textContent = "Sign in failed: " + error.message;
+    } else {
+      statusEl.textContent = "";
+    }
+  }
+
+  async function signOutUser() {
+    if (!sb) return;
+    await sb.auth.signOut();
+  }
+
+  async function uploadVideo(e) {
+    e.preventDefault();
+    if (!sb || !currentUser) return;
+
+    const title = document.getElementById("vid-title").value.trim();
+    const description = document.getElementById("vid-desc").value.trim();
+    const file = document.getElementById("vid-file").files[0];
+    const statusEl = document.getElementById("upload-status");
+    const btn = document.getElementById("upload-submit-btn");
+
+    if (!file) return;
+
+    btn.disabled = true;
+    statusEl.textContent = "Uploading video file... Please wait.";
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filePath = `${currentUser.id}/${Date.now()}_${safeName}`;
+
+    const { error: uploadErr } = await sb.storage
+      .from("videos")
+      .upload(filePath, file, { cacheControl: "3600", upsert: false });
+
+    if (uploadErr) {
+      statusEl.textContent = "Upload failed: " + uploadErr.message;
+      btn.disabled = false;
+      return;
+    }
+
+    const { data: pubData } = sb.storage.from("videos").getPublicUrl(filePath);
+    const authorName = (currentUser.user_metadata && currentUser.user_metadata.username) || currentUser.email.split("@")[0];
+
+    const { data: inserted, error: dbErr } = await sb
+      .from("videos")
+      .insert([{
+        title: title,
+        description: description,
+        author_name: authorName,
+        author_id: currentUser.id,
+        video_url: pubData.publicUrl
+      }])
+      .select()
+      .single();
+
+    btn.disabled = false;
+
+    if (dbErr) {
+      statusEl.textContent = "Database error: " + dbErr.message;
+      return;
+    }
+
+    statusEl.textContent = "Video published to AwesumView!";
+    document.getElementById("upload-form").reset();
+    await fetchVideos(inserted.id);
+  }
+
+  async function fetchVideos(selectId = null) {
+    if (!sb) return;
+    const { data, error } = await sb
+      .from("videos")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) return;
+    allVideos = data || [];
+    renderRelatedList(allVideos);
+
+    if (allVideos.length > 0) {
+      const target = selectId
+        ? allVideos.find(v => v.id === selectId) || allVideos[0]
+        : allVideos[0];
+      loadVideo(target);
+    }
+  }
+
+  function renderRelatedList(listData) {
+    const container = document.getElementById("related-list");
+    container.innerHTML = "";
+
+    if (listData.length === 0) {
+      const empty = document.createElement("div");
+      empty.style.color = "#666666";
+      empty.style.padding = "6px 0";
+      empty.textContent = "No videos uploaded yet.";
+      container.appendChild(empty);
+      return;
+    }
+
+    listData.forEach(vid => {
+      const item = document.createElement("div");
+      item.className = "related-item";
+      item.onclick = () => loadVideo(vid);
+
+      const thumb = document.createElement("div");
+      thumb.className = "rel-thumb";
+      thumb.textContent = "PLAY VIDEO";
+
+      const meta = document.createElement("div");
+      meta.className = "rel-meta";
+
+      const t = document.createElement("div");
+      t.className = "rel-title";
+      t.textContent = vid.title;
+
+      const author = document.createElement("div");
+      author.textContent = "From: " + vid.author_name;
+
+      const views = document.createElement("div");
+      views.textContent = "Views: " + vid.views;
+
+      meta.appendChild(t);
+      meta.appendChild(author);
+      meta.appendChild(views);
+      item.appendChild(thumb);
+      item.appendChild(meta);
+      container.appendChild(item);
+    });
+  }
+
+  async function loadVideo(vid) {
+    activeVideo = vid;
+    subscribed = false;
+    const subBtn = document.getElementById("subscribe-btn");
+    subBtn.textContent = "Subscribe";
+    subBtn.classList.remove("subscribed");
+
+    document.getElementById("video-title").textContent = vid.title;
+    document.getElementById("channel-name").textContent = vid.author_name;
+    document.getElementById("channel-avatar").textContent = vid.author_name.slice(0, 2).toUpperCase();
+    document.getElementById("video-date").textContent = "Added: " + new Date(vid.created_at).toLocaleDateString("en-US", {
+      year: "numeric", month: "long", day: "numeric"
+    });
+    document.getElementById("video-desc").textContent = vid.description || "No description provided.";
+
+    const newViews = (vid.views || 0) + 1;
+    vid.views = newViews;
+    document.getElementById("views-count").textContent = newViews.toLocaleString();
+    updateRatingDisplay(vid);
+
+    emptyScreen.style.display = "none";
+    videoEl.style.display = "block";
+    videoEl.src = vid.video_url;
+    videoEl.play().catch(() => {});
+    document.getElementById("play-pause-btn").textContent = "Pause";
+
+    if (sb) {
+      sb.from("videos").update({ views: newViews }).eq("id", vid.id).then(() => {});
+      await fetchComments(vid.id);
+    }
+  }
+
+  function updateRatingDisplay(vid) {
+    const count = vid.rating_count || 0;
+    const avg = count > 0 ? Math.round(vid.rating_sum / count) : 0;
+    document.querySelectorAll(".star").forEach(s => {
+      s.classList.toggle("active", parseInt(s.dataset.val, 10) <= avg);
+    });
+    document.getElementById("rating-text").textContent = count + (count === 1 ? " rating" : " ratings");
+  }
+
+  document.querySelectorAll(".star").forEach(star => {
+    star.addEventListener("click", async () => {
+      if (!activeVideo || !sb || !currentUser) return;
+      const val = parseInt(star.dataset.val, 10);
+      activeVideo.rating_sum = (activeVideo.rating_sum || 0) + val;
+      activeVideo.rating_count = (activeVideo.rating_count || 0) + 1;
+      updateRatingDisplay(activeVideo);
+
+      await sb
+        .from("videos")
+        .update({
+          rating_sum: activeVideo.rating_sum,
+          rating_count: activeVideo.rating_count
+        })
+        .eq("id", activeVideo.id);
+    });
+  });
+
+  async function fetchComments(videoId) {
+    if (!sb) return;
+    const { data } = await sb
+      .from("comments")
+      .select("*")
+      .eq("video_id", videoId)
+      .order("created_at", { ascending: false });
+
+    const list = document.getElementById("comments-list");
+    list.innerHTML = "";
+    const comments = data || [];
+    document.getElementById("comment-count").textContent = comments.length;
+
+    comments.forEach(c => {
+      const item = document.createElement("div");
+      item.className = "comment-item";
+
+      const meta = document.createElement("div");
+      meta.className = "comment-meta";
+
+      const authorSpan = document.createElement("span");
+      authorSpan.className = "comment-author";
+      authorSpan.textContent = c.author_name;
+
+      const dateText = document.createTextNode(" (" + new Date(c.created_at).toLocaleDateString() + ")");
+      meta.appendChild(authorSpan);
+      meta.appendChild(dateText);
+
+      const body = document.createElement("div");
+      body.textContent = c.body;
+
+      item.appendChild(meta);
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+  }
+
+  async function postComment() {
+    if (!sb || !activeVideo) return;
+    if (!currentUser) {
+      toggleAuthPanel();
+      document.getElementById("auth-status").textContent = "Only signed-in human members can comment.";
+      return;
+    }
+
+    const input = document.getElementById("comment-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const authorName = (currentUser.user_metadata && currentUser.user_metadata.username) || currentUser.email.split("@")[0];
+
+    const { error } = await sb.from("comments").insert([{
+      video_id: activeVideo.id,
+      author_name: authorName,
+      author_id: currentUser.id,
+      body: text
+    }]);
+
+    if (!error) {
+      input.value = "";
+      await fetchComments(activeVideo.id);
+    }
+  }
+
+  videoEl.addEventListener("timeupdate", () => {
+    if (videoEl.duration) {
+      const pct = (videoEl.currentTime / videoEl.duration) * 100;
+      document.getElementById("progress-fill").style.width = pct + "%";
+      document.getElementById("time-display").textContent =
+        formatTime(videoEl.currentTime) + " / " + formatTime(videoEl.duration);
+    }
+  });
+
+  videoEl.addEventListener("loadedmetadata", () => {
+    document.getElementById("time-display").textContent = "0:00 / " + formatTime(videoEl.duration);
+  });
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = String(Math.floor(sec % 60)).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function togglePlay() {
+    if (videoEl.style.display === "none") return;
+    if (videoEl.paused) {
+      videoEl.play();
+      document.getElementById("play-pause-btn").textContent = "Pause";
+    } else {
+      videoEl.pause();
+      document.getElementById("play-pause-btn").textContent = "Play";
+    }
+  }
+
+  function seekVideo(e) {
+    if (videoEl.style.display === "none" || !videoEl.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    videoEl.currentTime = ratio * videoEl.duration;
+  }
+
+  function toggleFullscreen() {
+    const shell = document.getElementById("player-shell");
+    if (!document.fullscreenElement) {
+      shell.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen();
+    }
+  }
+
+  function toggleSubscribe() {
+    if (!currentUser) {
+      toggleAuthPanel();
+      return;
+    }
+    subscribed = !subscribed;
+    const btn = document.getElementById("subscribe-btn");
+    btn.textContent = subscribed ? "Subscribed" : "Subscribe";
+    btn.classList.toggle("subscribed", subscribed);
+  }
+
+  function toggleDescription() {
+    descExpanded = !descExpanded;
+    document.getElementById("video-desc").style.display = descExpanded ? "block" : "none";
+    document.getElementById("desc-toggle").textContent = descExpanded ? "less info" : "more info";
+  }
+
+  function toggleAuthPanel() {
+    const p = document.getElementById("auth-panel");
+    p.style.display = p.style.display === "block" ? "none" : "block";
+    document.getElementById("upload-panel").style.display = "none";
+  }
+
+  function toggleUploadPanel() {
+    const p = document.getElementById("upload-panel");
+    p.style.display = p.style.display === "block" ? "none" : "block";
+    document.getElementById("auth-panel").style.display = "none";
+  }
+
+  function selectNav(el, mode) {
+    document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    if (mode === "upload") toggleUploadPanel();
+    if (mode === "account") toggleAuthPanel();
+    if (mode === "videos") {
+      document.getElementById("auth-panel").style.display = "none";
+      document.getElementById("upload-panel").style.display = "none";
+    }
+  }
+
+  function searchVideos(e) {
+    e.preventDefault();
+    const q = document.getElementById("search-input").value.trim().toLowerCase();
+    const filtered = allVideos.filter(v =>
+      v.title.toLowerCase().includes(q) || v.author_name.toLowerCase().includes(q)
+    );
+    renderRelatedList(filtered);
+  }
+
+  function resetSearch() {
+    document.getElementById("search-input").value = "";
+    renderRelatedList(allVideos);
+  }
+
+  function copyPageLink() {
+    navigator.clipboard?.writeText(window.location.href);
+    alert("AwesumView link copied to clipboard!");
+  }
+
+  initApp();
+</script>
+
+</body>
+</html>
