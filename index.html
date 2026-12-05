@@ -10,13 +10,14 @@
   a { color: #0033cc; text-decoration: none; cursor: pointer; }
   a:hover { text-decoration: underline; }
 
-  .badge-verified, .badge-owner, .badge-coowner {
+  .badge-verified, .badge-owner, .badge-coowner, .badge-admin {
     display: inline-block; color: #fff; font-size: 10px; font-weight: bold;
     padding: 0 4px; border-radius: 3px; margin-left: 4px; vertical-align: middle;
   }
   .badge-verified { background: linear-gradient(to bottom, #3b82f6, #1d4ed8); }
   .badge-owner { background: linear-gradient(to bottom, #f59e0b, #b45309); }
   .badge-coowner { background: linear-gradient(to bottom, #10b981, #047857); }
+  .badge-admin { background: linear-gradient(to bottom, #ef4444, #b91c1c); }
 
   #page-wrapper { width: 960px; max-width: 100%; margin: 0 auto; padding-bottom: 48px; }
   #top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 6px 0 4px; color: #666; border-bottom: 1px solid #eee; margin-bottom: 6px; }
@@ -72,6 +73,10 @@
   #auth-status { margin-top: 8px; font-weight: bold; color: #c00; }
   .upload-grid { display: flex; flex-direction: column; gap: 6px; max-width: 540px; }
   #upload-status { font-weight: bold; color: #003399; margin-top: 4px; }
+  #upload-quota-bar {
+    background: #eef4fa; border: 1px solid #b5c6d8; border-radius: 3px; padding: 6px 10px;
+    margin-bottom: 10px; font-size: 11px; font-weight: bold; color: #1e3a8a;
+  }
 
   /* Front Page */
   #home-view { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
@@ -137,11 +142,25 @@
 
   /* Channel & Directory */
   #channel-view, #directory-view, #admin-view { display: none; }
-  #ch-banner { border: 1px solid #888; border-radius: 4px; padding: 16px; color: #fff; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; text-shadow: 0 1px 2px rgba(0,0,0,0.65); }
+  #ch-banner {
+    border: 1px solid #888; border-radius: 4px; padding: 18px 16px; color: #fff; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    background-size: cover; background-position: center; min-height: 118px; gap: 12px; flex-wrap: wrap;
+  }
   #ch-banner-left { display: flex; align-items: center; gap: 14px; }
   .ch-avatar-box { width: 68px; height: 68px; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.35); object-fit: cover; flex-shrink: 0; }
   #ch-title-text { font-size: 22px; font-weight: bold; }
   #ch-stats-line { font-size: 12px; margin-top: 3px; opacity: 0.95; }
+
+  #owner-profile-controls {
+    display: none; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255,255,255,0.35); padding: 6px 10px; border-radius: 4px; text-shadow: none;
+  }
+  #owner-profile-controls label { font-size: 11px; font-weight: bold; color: #fde047; }
+  #owner-badges-dropdown {
+    height: 25px; padding: 2px 6px; font-size: 11px; font-weight: bold; border-radius: 3px; border: 1px solid #999; background: #fff; color: #111; cursor: pointer;
+  }
+
   #ch-body-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
   #ch-left { width: 280px; flex-shrink: 0; }
   #ch-right { width: 660px; min-width: 0; }
@@ -204,7 +223,10 @@
   #ratio-green { height: 100%; width: 100%; background: #2e8b57; }
   #ratio-red { height: 100%; width: 0%; background: #c00; }
 
-  #share-drawer { display: none; background: #f4f7fb; border: 1px solid #b5c6d8; padding: 8px 10px; margin-bottom: 12px; font-size: 11px; }
+  #share-drawer, #edit-video-drawer {
+    display: none; background: #f4f7fb; border: 1px solid #b5c6d8; padding: 10px; margin-bottom: 12px; font-size: 11px; border-radius: 3px;
+  }
+  #edit-video-drawer { background: #fffbe6; border-color: #e6c200; }
   #share-drawer input { width: 100%; height: 24px; border: 1px solid #999; padding: 2px 5px; margin: 3px 0 6px; font-family: monospace; font-size: 11px; }
 
   .section-header { font-size: 14px; font-weight: bold; color: #333; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 10px; }
@@ -235,19 +257,10 @@
   #footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid #ccc; text-align: center; font-size: 11px; color: #666; }
 
   #corner-version {
-    position: fixed;
-    bottom: 8px;
-    right: 10px;
-    z-index: 9999;
-    background: rgba(238, 244, 250, 0.94);
-    border: 1px solid #b5c6d8;
-    border-radius: 3px;
-    padding: 2px 7px;
-    font-size: 11px;
-    font-weight: bold;
-    color: #334155;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.14);
-    pointer-events: none;
+    position: fixed; bottom: 8px; right: 10px; z-index: 9999;
+    background: rgba(238, 244, 250, 0.94); border: 1px solid #b5c6d8; border-radius: 3px;
+    padding: 2px 7px; font-size: 11px; font-weight: bold; color: #334155;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.14); pointer-events: none;
   }
 </style>
 </head>
@@ -264,14 +277,14 @@
       <span id="user-links" style="display:none;">
         Signed in as <a id="top-username-link" onclick="openMyChannel()"></a> |
         <a onclick="navigateTo('subscriptions')">Subscriptions</a> |
-        <a onclick="toggleDrawer('upload-panel')">Upload</a> |
+        <a onclick="openUploadDrawer()">Upload</a> |
         <a onclick="signOutUser()">Sign Out</a>
       </span>
     </div>
   </div>
 
   <div id="pending-banner">
-    Account Awaiting Approval: To block raids, the Owner or a Co-Owner must verify your account before you can upload videos or post comments.
+    Account Awaiting Approval: To block raids, Staff must approve your account before you can upload videos or post comments.
   </div>
 
   <div id="header">
@@ -290,7 +303,7 @@
     <div class="nav-tab" id="tab-subscriptions" onclick="navigateTo('subscriptions')">Subscriptions</div>
     <div class="nav-tab" id="tab-channels" onclick="navigateTo('channels')">Channels</div>
     <div class="nav-tab" id="tab-mychannel" onclick="openMyChannel()">My Channel</div>
-    <div class="nav-tab" id="tab-upload" onclick="toggleDrawer('upload-panel')">Upload</div>
+    <div class="nav-tab" id="tab-upload" onclick="openUploadDrawer()">Upload</div>
     <div class="nav-tab" id="tab-admin" style="display:none;" onclick="navigateTo('admin')">Admin Panel</div>
   </div>
 
@@ -341,6 +354,7 @@
     <div id="upload-guest-msg" style="color:#cc0000; font-weight:bold;">
       Only approved members can upload videos. <a onclick="toggleDrawer('auth-panel')">Create an Account or Sign In</a> first.
     </div>
+    <div id="upload-quota-bar" style="display:none;"></div>
     <form id="upload-form" class="upload-grid" style="display:none;" onsubmit="uploadVideo(event)">
       <div class="field-row">
         <label>Video Title</label>
@@ -419,7 +433,7 @@
         </div>
         <div id="sidebar-user-area" style="display:none;">
           <p style="margin-bottom:8px;">Welcome back, <strong id="side-username"></strong>!</p>
-          <button class="yellow-btn" style="width:100%; margin-bottom:5px;" onclick="toggleDrawer('upload-panel')">+ Upload Video</button>
+          <button class="yellow-btn" style="width:100%; margin-bottom:5px;" onclick="openUploadDrawer()">+ Upload Video</button>
           <button class="glossy-btn" style="width:100%;" onclick="openMyChannel()">Go to My Channel</button>
         </div>
       </div>
@@ -457,27 +471,38 @@
           <div id="ch-stats-line">0 subscribers • 0 videos • 0 total views</div>
         </div>
       </div>
-      <div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <!-- Owner-Only Badges Dropdown & Verify Control (Hidden & empty for normal users) -->
+        <div id="owner-profile-controls"></div>
         <button class="yellow-btn" id="ch-subscribe-btn" onclick="handleChannelSubscribe()">Subscribe</button>
         <button class="glossy-btn" id="ch-customize-btn" style="display:none;" onclick="toggleChannelEditor()">Customize Channel</button>
       </div>
     </div>
 
     <div id="ch-edit-box">
-      <strong style="display:block; margin-bottom:6px;">Customize Your Channel &amp; PFP:</strong>
-      <div style="display:flex; gap:14px; margin-bottom:8px; flex-wrap:wrap;">
+      <strong style="display:block; margin-bottom:6px;">Customize Your Channel Banner, Colors &amp; PFP:</strong>
+      <div style="display:flex; gap:14px; margin-bottom:8px; flex-wrap:wrap; align-items:flex-end;">
         <div>
-          <label style="font-size:11px; font-weight:bold;">Banner Color:</label>
+          <label style="font-size:11px; font-weight:bold; display:block;">Banner Color:</label>
           <input type="color" id="edit-banner-color" value="#1e3c72">
         </div>
         <div>
-          <label style="font-size:11px; font-weight:bold;">Fallback Avatar Color:</label>
+          <label style="font-size:11px; font-weight:bold; display:block;">Fallback Avatar Color:</label>
           <input type="color" id="edit-avatar-color" value="#0083b0">
         </div>
         <div>
-          <label style="font-size:11px; font-weight:bold;">Custom PFP (.png / .jpg / .webp):</label>
+          <label style="font-size:11px; font-weight:bold; display:block;">Custom Banner Image (.png / .jpg / .webp / .gif):</label>
+          <input type="file" id="edit-banner-file" accept="image/png,image/jpeg,image/webp,image/gif">
+        </div>
+        <div>
+          <label style="font-size:11px; font-weight:bold; display:block;">Custom PFP (.png / .jpg / .webp):</label>
           <input type="file" id="edit-pfp-file" accept="image/png,image/jpeg,image/webp">
         </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label style="font-size:11px; cursor:pointer;">
+          <input type="checkbox" id="remove-banner-checkbox"> Remove custom banner image (use banner color instead)
+        </label>
       </div>
       <div class="field-row">
         <label>Channel Bio / About Me:</label>
@@ -510,7 +535,7 @@
   <div id="admin-view">
     <div id="feed-box">
       <div class="box-header-bar">
-        <h2 id="admin-panel-heading">AwesumView v0.2 Owner &amp; Co-Owner Admin Panel</h2>
+        <h2 id="admin-panel-heading">AwesumView v0.2 Staff &amp; Owner Admin Panel</h2>
         <button class="glossy-btn" onclick="renderAdminPanel()">Refresh Roster</button>
       </div>
 
@@ -519,30 +544,31 @@
         <button class="danger-btn" id="signup-lock-btn" onclick="toggleSignupLock()">Lock New Signups</button>
       </div>
 
-      <h3 style="font-size:13px; color:#003399;">1. User Approvals, Verified Badges, Co-Owner Roles &amp; Full Supabase Bans</h3>
+      <h3 style="font-size:13px; color:#003399;">1. User Approvals, Verified Badges (15 vids/day), Roles &amp; Full Supabase Bans</h3>
       <div style="overflow-x:auto;">
         <table class="admin-table">
           <thead>
             <tr>
               <th>Username</th>
               <th>Role</th>
-              <th>Status</th>
-              <th>Staff Controls</th>
+              <th>Status &amp; Daily Limit</th>
+              <th>Controls</th>
             </tr>
           </thead>
           <tbody id="admin-users-tbody"></tbody>
         </table>
       </div>
 
-      <h3 style="font-size:13px; color:#003399;">2. All Uploaded Videos (Staff Delete)</h3>
+      <h3 style="font-size:13px; color:#003399;">2. All Uploaded Videos (Edit or Delete)</h3>
       <div style="overflow-x:auto;">
         <table class="admin-table">
           <thead>
             <tr>
               <th>Title</th>
               <th>Uploader</th>
+              <th>Category</th>
               <th>Views</th>
-              <th>Action</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="admin-videos-tbody"></tbody>
@@ -584,6 +610,7 @@
           <button class="vote-btn" id="btn-dislike" onclick="voteActiveVideo(-1)">&#128078; (<span id="dislike-count">0</span>)</button>
           <button class="vote-btn" id="btn-fav" onclick="toggleFavorite()">+ Favorite</button>
           <button class="vote-btn" id="btn-share" onclick="toggleShareDrawer()">Share / Embed</button>
+          <button class="action-pill-btn" id="watch-edit-btn" style="display:none; height:26px;" onclick="toggleEditVideoDrawer()">Edit Video</button>
           <button class="danger-btn" id="watch-owner-del-btn" style="display:none; height:26px;" onclick="deleteActiveVideoAsOwner()">Delete My Video</button>
           <button class="danger-btn" id="watch-admin-del-btn" style="display:none; height:26px;" onclick="deleteActiveVideoAsStaff()">Admin Delete</button>
         </div>
@@ -595,6 +622,33 @@
             <div id="ratio-red"></div>
           </div>
         </div>
+      </div>
+
+      <!-- Video Edit Drawer (Only visible to Video Owner or Admin/Staff) -->
+      <div id="edit-video-drawer">
+        <strong style="display:block; margin-bottom:6px; color:#5c3a00;">Edit Video Details:</strong>
+        <div class="field-row">
+          <label>Video Title</label>
+          <input type="text" id="edit-vid-title" maxlength="100">
+        </div>
+        <div class="field-row">
+          <label>Category</label>
+          <select id="edit-vid-category">
+            <option value="Gaming">Gaming</option>
+            <option value="Machinima & GMod">Machinima &amp; GMod</option>
+            <option value="Music">Music</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Tech & Tutorials">Tech &amp; Tutorials</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label>Description</label>
+          <textarea id="edit-vid-desc" rows="3" maxlength="1000"></textarea>
+        </div>
+        <button class="glossy-btn" id="save-vid-edit-btn" onclick="saveActiveVideoEdits()">Save Video Changes</button>
+        <button class="glossy-btn" onclick="toggleEditVideoDrawer(false)">Cancel</button>
+        <span id="edit-vid-status" style="margin-left:8px; font-weight:bold; color:#003399;"></span>
       </div>
 
       <div id="share-drawer">
@@ -690,12 +744,42 @@
 
   function isStaffUser() {
     if (isOwnerUser()) return true;
-    return !!(currentProfile && (currentProfile.role === "co_owner" || currentProfile.role === "owner") && !currentProfile.is_banned);
+    return !!(currentProfile && ["owner", "co_owner", "admin"].includes(currentProfile.role) && !currentProfile.is_banned);
   }
 
   function isApprovedMember() {
     if (isStaffUser()) return true;
     return !!(currentProfile && currentProfile.is_approved && !currentProfile.is_banned);
+  }
+
+  function getMyDailyUploadStats() {
+    if (!currentUser) return { used: 0, limit: 0, unlimited: false };
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    const used = allVideos.filter(v => v.author_id === currentUser.id && new Date(v.created_at).getTime() >= cutoff).length;
+    if (isStaffUser()) return { used, limit: Infinity, unlimited: true };
+    const limit = (currentProfile && currentProfile.is_verified) ? 15 : 3;
+    return { used, limit, unlimited: false };
+  }
+
+  function refreshUploadQuotaUI() {
+    const bar = document.getElementById("upload-quota-bar");
+    const submitBtn = document.getElementById("upload-submit-btn");
+    if (!currentUser || !isApprovedMember()) {
+      bar.style.display = "none";
+      return;
+    }
+    const stats = getMyDailyUploadStats();
+    bar.style.display = "block";
+    if (stats.unlimited) {
+      bar.textContent = `Daily Upload Limit: Unlimited (Owner / Co-Owner / Admin privilege) — ${stats.used} uploaded in last 24h.`;
+      submitBtn.disabled = false;
+    } else if (currentProfile && currentProfile.is_verified) {
+      bar.textContent = `Daily Upload Limit (Verified ✓): ${stats.used} / 15 videos uploaded in the last 24 hours.`;
+      submitBtn.disabled = stats.used >= 15;
+    } else {
+      bar.textContent = `Daily Upload Limit (Unverified): ${stats.used} / 3 videos uploaded in the last 24 hours. (Ask the Owner for Verified ✓ to unlock 15 videos/day!)`;
+      submitBtn.disabled = stats.used >= 3;
+    }
   }
 
   function getProfile(username) {
@@ -708,7 +792,8 @@
     let out = "";
     if (p.role === "owner") out += `<span class="badge-owner">OWNER</span>`;
     else if (p.role === "co_owner") out += `<span class="badge-coowner">CO-OWNER</span>`;
-    if (p.is_verified) out += `<span class="badge-verified" title="Verified by AwesumView Staff">✓ Verified</span>`;
+    else if (p.role === "admin") out += `<span class="badge-admin">ADMIN</span>`;
+    if (p.is_verified) out += `<span class="badge-verified" title="Verified Friend / Not a Bot (15 videos/day)">✓ Verified</span>`;
     return out;
   }
 
@@ -780,9 +865,7 @@
       const meta = user.user_metadata || {};
       if (meta.ip_hash && meta.device_hash) {
         const { data: guardRes } = await sb.rpc("register_guard", {
-          p_username: uname,
-          p_ip_hash: meta.ip_hash,
-          p_device_hash: meta.device_hash
+          p_username: uname, p_ip_hash: meta.ip_hash, p_device_hash: meta.device_hash
         });
         if (guardRes && guardRes.allowed === false) {
           document.getElementById("auth-panel").style.display = "block";
@@ -806,10 +889,11 @@
       const approved = isApprovedMember();
       pendingBanner.style.display = approved ? "none" : "block";
       uploadGuestMsg.style.display = approved ? "none" : "block";
-      uploadGuestMsg.textContent = approved ? "" : "Your account is awaiting manual approval by the Owner or a Co-Owner before you can upload videos.";
+      uploadGuestMsg.textContent = approved ? "" : "Your account is awaiting manual approval by Staff before you can upload videos.";
       uploadForm.style.display = approved ? "flex" : "none";
-      commentInput.placeholder = approved ? "Posting as " + uname + "..." : "Your account must be approved by an Admin before commenting...";
+      commentInput.placeholder = approved ? "Posting as " + uname + "..." : "Your account must be approved by Staff before commenting...";
       adminTab.style.display = isStaffUser() ? "block" : "none";
+      refreshUploadQuotaUI();
     } else {
       guestLinks.style.display = "inline";
       userLinks.style.display = "none";
@@ -818,6 +902,7 @@
       pendingBanner.style.display = "none";
       uploadGuestMsg.style.display = "block";
       uploadForm.style.display = "none";
+      document.getElementById("upload-quota-bar").style.display = "none";
       commentInput.placeholder = "Sign in to respond to this video...";
       adminTab.style.display = "none";
     }
@@ -839,6 +924,7 @@
 
     if (currentUser) {
       currentProfile = allProfiles.find(p => p.id === currentUser.id) || currentProfile;
+      refreshUploadQuotaUI();
     }
     renderSidebarModules(comRes.data || []);
   }
@@ -895,7 +981,9 @@
 
   /* Routing */
   function navigateTo(route) { window.location.hash = route; }
-  function openWatch(videoId) { window.location.hash = "watch=" + videoId; }
+  function openWatch(videoId, autoEdit = false) {
+    window.location.hash = "watch=" + videoId + (autoEdit ? "&edit=1" : "");
+  }
   function openChannel(username) { window.location.hash = "channel=" + encodeURIComponent(username); }
   function openMyChannel() {
     if (!currentUser) {
@@ -905,13 +993,20 @@
     }
     openChannel(getUsername(currentUser));
   }
+  function openUploadDrawer() {
+    refreshUploadQuotaUI();
+    toggleDrawer("upload-panel");
+  }
 
   async function handleRoute() {
     const hash = window.location.hash.replace(/^#/, "");
     document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
 
     if (hash.startsWith("watch=")) {
-      await showWatchView(parseInt(hash.split("=")[1], 10));
+      const firstPart = hash.split("&")[0];
+      const videoId = parseInt(firstPart.split("=")[1], 10);
+      const autoEdit = hash.includes("edit=1");
+      await showWatchView(videoId, autoEdit);
     } else if (hash.startsWith("channel=")) {
       await showChannelView(decodeURIComponent(hash.split("=")[1]));
     } else if (hash === "subscriptions") {
@@ -1011,7 +1106,7 @@
     return wrap;
   }
 
-  function renderVideoGrid(containerId, sourceVideos, onlySubscriptions = false, allowOwnerDelete = false) {
+  function renderVideoGrid(containerId, sourceVideos, onlySubscriptions = false, allowOwnerControls = false) {
     const grid = document.getElementById(containerId);
     grid.innerHTML = "";
     let list = [...sourceVideos];
@@ -1064,13 +1159,25 @@
       body.appendChild(title);
       body.appendChild(meta);
 
-      if (allowOwnerDelete && currentUser && vid.author_id === currentUser.id) {
+      if (allowOwnerControls && currentUser && vid.author_id === currentUser.id) {
+        const btnRow = document.createElement("div");
+        btnRow.style.display = "flex";
+        btnRow.style.gap = "5px";
+        btnRow.style.marginTop = "5px";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "action-pill-btn";
+        editBtn.textContent = "Edit";
+        editBtn.onclick = () => openWatch(vid.id, true);
+
         const delBtn = document.createElement("button");
         delBtn.className = "danger-btn";
-        delBtn.style.marginTop = "5px";
-        delBtn.textContent = "Delete Video";
+        delBtn.textContent = "Delete";
         delBtn.onclick = () => deleteVideoAsOwner(vid);
-        body.appendChild(delBtn);
+
+        btnRow.appendChild(editBtn);
+        btnRow.appendChild(delBtn);
+        body.appendChild(btnRow);
       }
 
       card.appendChild(thumb);
@@ -1108,7 +1215,7 @@
     showHomeView(false);
   }
 
-  /* Channels & Custom PFPs */
+  /* Channels, Custom Banners, Custom PFPs & Owner Badges Dropdown */
   function showDirectoryView() {
     hideAllMainViews();
     document.getElementById("directory-view").style.display = "block";
@@ -1152,14 +1259,20 @@
 
     const prof = getProfile(username) || {
       username, bio: `Welcome to ${username}'s AwesumView channel!`,
-      banner_color: "#1e3c72", avatar_color: "#0083b0", avatar_url: "", created_at: new Date().toISOString()
+      banner_color: "#1e3c72", banner_url: "", avatar_color: "#0083b0", avatar_url: "", created_at: new Date().toISOString()
     };
 
     const chVideos = allVideos.filter(v => v.author_name === username);
     const totalViews = chVideos.reduce((acc, v) => acc + (v.views || 0), 0);
     const subCount = allSubscriptions.filter(s => s.channel_username === username).length;
 
-    document.getElementById("ch-banner").style.background = `linear-gradient(135deg, ${prof.banner_color || "#1e3c72"} 0%, #111 100%)`;
+    const bannerEl = document.getElementById("ch-banner");
+    if (prof.banner_url) {
+      bannerEl.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.58)), url("${prof.banner_url}")`;
+    } else {
+      bannerEl.style.backgroundImage = `linear-gradient(135deg, ${prof.banner_color || "#1e3c72"} 0%, #111 100%)`;
+    }
+
     document.getElementById("ch-big-avatar-wrap").innerHTML = avatarElementHtml(username, "ch-avatar-box");
     document.getElementById("ch-title-text").innerHTML = `${escapeHtml(username)}'s Channel${badgesHtml(username)}`;
     document.getElementById("ch-stats-line").textContent = `${subCount} subscribers • ${chVideos.length} videos • ${totalViews.toLocaleString()} total video views`;
@@ -1167,19 +1280,54 @@
     document.getElementById("ch-bio-text").textContent = prof.bio || "Welcome to my AwesumView channel!";
     document.getElementById("ch-videos-heading").textContent = `${username}'s Videos (${chVideos.length})`;
 
-    const isOwner = currentUser && getUsername(currentUser) === username;
-    document.getElementById("ch-customize-btn").style.display = (isOwner && isApprovedMember()) ? "inline-block" : "none";
-    document.getElementById("ch-subscribe-btn").style.display = isOwner ? "none" : "inline-block";
+    const isChannelOwner = currentUser && getUsername(currentUser) === username;
+    document.getElementById("ch-customize-btn").style.display = (isChannelOwner && isApprovedMember()) ? "inline-block" : "none";
+    document.getElementById("ch-subscribe-btn").style.display = isChannelOwner ? "none" : "inline-block";
 
-    if (!isOwner) {
+    // Render Owner-only "Badges" dropdown when Owner visits another user's profile
+    const ownerCtrlBox = document.getElementById("owner-profile-controls");
+    ownerCtrlBox.innerHTML = "";
+    ownerCtrlBox.style.display = "none";
+
+    if (isOwnerUser() && !isChannelOwner && prof.id && prof.role !== "owner") {
+      ownerCtrlBox.style.display = "inline-flex";
+      const currentRole = ["admin", "co_owner"].includes(prof.role) ? prof.role : "member";
+      ownerCtrlBox.innerHTML = `
+        <label for="owner-badges-dropdown">Badges:</label>
+        <select id="owner-badges-dropdown">
+          <option value="member" ${currentRole === "member" ? "selected" : ""}>None (Member)</option>
+          <option value="admin" ${currentRole === "admin" ? "selected" : ""}>Admin</option>
+          <option value="co_owner" ${currentRole === "co_owner" ? "selected" : ""}>Co-Owner</option>
+        </select>
+        <button type="button" class="action-pill-btn" id="owner-profile-verify-btn">
+          ${prof.is_verified ? "Unverify ✓" : "Verify ✓"}
+        </button>
+      `;
+
+      document.getElementById("owner-badges-dropdown").onchange = async (e) => {
+        const nextRole = e.target.value;
+        await sb.rpc("owner_set_role", { p_user_id: prof.id, p_role: nextRole });
+        await refreshAllData();
+        await showChannelView(username);
+      };
+
+      document.getElementById("owner-profile-verify-btn").onclick = async () => {
+        await sb.rpc("owner_set_verified", { p_user_id: prof.id, p_verified: !prof.is_verified });
+        await refreshAllData();
+        await showChannelView(username);
+      };
+    }
+
+    if (!isChannelOwner) {
       updateSubscribeButtonUI("ch-subscribe-btn", username);
     } else {
       document.getElementById("edit-banner-color").value = prof.banner_color || "#1e3c72";
       document.getElementById("edit-avatar-color").value = prof.avatar_color || "#0083b0";
       document.getElementById("edit-bio-input").value = prof.bio || "";
+      document.getElementById("remove-banner-checkbox").checked = false;
     }
 
-    renderVideoGrid("ch-video-grid", chVideos, false, isOwner);
+    renderVideoGrid("ch-video-grid", chVideos, false, isChannelOwner);
   }
 
   function toggleChannelEditor() {
@@ -1192,13 +1340,36 @@
     const btn = document.getElementById("save-ch-btn");
     const statusEl = document.getElementById("ch-save-status");
     btn.disabled = true;
-    statusEl.textContent = "Saving...";
+    statusEl.textContent = "Saving channel settings...";
 
     const bannerColor = document.getElementById("edit-banner-color").value;
     const avatarColor = document.getElementById("edit-avatar-color").value;
     const bio = document.getElementById("edit-bio-input").value.trim();
+    const removeBanner = document.getElementById("remove-banner-checkbox").checked;
+    const bannerFile = document.getElementById("edit-banner-file").files[0];
     const pfpFile = document.getElementById("edit-pfp-file").files[0];
+
     let avatarUrl = (currentProfile && currentProfile.avatar_url) || "";
+    let bannerUrl = removeBanner ? "" : ((currentProfile && currentProfile.banner_url) || "");
+
+    if (bannerFile) {
+      if (bannerFile.size > 5 * 1024 * 1024) {
+        statusEl.textContent = "Banner image must be under 5 MB.";
+        btn.disabled = false;
+        return;
+      }
+      const ext = bannerFile.name.split(".").pop().toLowerCase() || "png";
+      const path = `${currentUser.id}/banner_${Date.now()}.${ext}`;
+      const { error: bErr } = await sb.storage.from("banners").upload(path, bannerFile, { upsert: true });
+      if (!bErr) {
+        const { data: pubB } = sb.storage.from("banners").getPublicUrl(path);
+        bannerUrl = pubB.publicUrl;
+      } else {
+        statusEl.textContent = "Banner upload error: " + bErr.message;
+        btn.disabled = false;
+        return;
+      }
+    }
 
     if (pfpFile) {
       if (pfpFile.size > 3 * 1024 * 1024) {
@@ -1220,11 +1391,16 @@
     }
 
     const { error } = await sb.from("profiles").update({
-      banner_color: bannerColor, avatar_color: avatarColor, avatar_url: avatarUrl, bio: bio
+      banner_color: bannerColor,
+      banner_url: bannerUrl,
+      avatar_color: avatarColor,
+      avatar_url: avatarUrl,
+      bio: bio
     }).eq("id", currentUser.id);
 
     btn.disabled = false;
     if (!error) {
+      document.getElementById("edit-banner-file").value = "";
       document.getElementById("edit-pfp-file").value = "";
       await refreshAllData();
       await showChannelView(getUsername(currentUser));
@@ -1248,7 +1424,7 @@
       return;
     }
     if (!isApprovedMember()) {
-      alert("Your account is still awaiting approval from the Owner or a Co-Owner.");
+      alert("Your account is still awaiting approval from Staff.");
       return;
     }
     if (getUsername(currentUser) === channelUsername) return;
@@ -1267,7 +1443,7 @@
   function handleChannelSubscribe() { if (activeChannelUsername) toggleChannelSubscription(activeChannelUsername, "ch-subscribe-btn"); }
   function handleWatchSubscribe() { if (activeVideo) toggleChannelSubscription(activeVideo.author_name, "watch-sub-btn", "watch-ch-subs"); }
 
-  /* Admin Panel (Owner & Co-Owner) */
+  /* Admin Panel (Owner, Co-Owner & Admin) */
   async function showAdminView() {
     if (!isStaffUser()) { navigateTo("home"); return; }
     hideAllMainViews();
@@ -1286,14 +1462,18 @@
     const sortedProfiles = [...allProfiles].sort((a, b) => (a.is_approved === b.is_approved ? 0 : a.is_approved ? 1 : -1));
     sortedProfiles.forEach(p => {
       const tr = document.createElement("tr");
-      const roleLabel = p.role === "owner" ? "OWNER" : (p.role === "co_owner" ? "Co-Owner" : "Member");
-      const statusLabel = p.is_banned ? "BANNED (Supabase Locked)" : (p.is_approved ? (p.is_verified ? "Approved + Verified ✓" : "Approved") : "PENDING APPROVAL");
+      const roleLabel = p.role === "owner" ? "OWNER" : (p.role === "co_owner" ? "Co-Owner" : (p.role === "admin" ? "Admin" : "Member"));
+      const isStaffRow = ["owner", "co_owner", "admin"].includes(p.role);
+      const limitText = isStaffRow ? "Unlimited vids/day" : (p.is_verified ? "15 vids/day" : "3 vids/day");
+      const statusLabel = p.is_banned
+        ? "BANNED (Supabase Locked)"
+        : (p.is_approved ? `${p.is_verified ? "Approved + Verified ✓" : "Approved"} (${limitText})` : "PENDING APPROVAL");
 
       tr.innerHTML = `
         <td><a onclick="openChannel('${escapeHtml(p.username)}')"><strong>${escapeHtml(p.username)}</strong></a></td>
         <td><strong>${roleLabel}</strong></td>
         <td>${statusLabel}</td>
-        <td style="display:flex; gap:5px; flex-wrap:wrap;"></td>
+        <td style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;"></td>
       `;
 
       const cell = tr.lastElementChild;
@@ -1307,28 +1487,32 @@
         };
         cell.appendChild(appBtn);
 
-        const verBtn = document.createElement("button");
-        verBtn.className = "action-pill-btn";
-        verBtn.textContent = p.is_verified ? "Unverify" : "Give Verified ✓";
-        verBtn.onclick = async () => {
-          await sb.rpc("admin_set_verified", { p_user_id: p.id, p_verified: !p.is_verified });
-          await renderAdminPanel();
-        };
-        cell.appendChild(verBtn);
-
         if (isOwnerUser()) {
-          const coBtn = document.createElement("button");
-          coBtn.className = "action-pill-btn";
-          coBtn.textContent = p.role === "co_owner" ? "Demote Co-Owner" : "Make Co-Owner";
-          coBtn.onclick = async () => {
-            const nextRole = p.role === "co_owner" ? "member" : "co_owner";
-            await sb.rpc("owner_set_role", { p_user_id: p.id, p_role: nextRole });
+          const verBtn = document.createElement("button");
+          verBtn.className = "action-pill-btn";
+          verBtn.textContent = p.is_verified ? "Unverify" : "Verify ✓ (15/day)";
+          verBtn.onclick = async () => {
+            await sb.rpc("owner_set_verified", { p_user_id: p.id, p_verified: !p.is_verified });
             await renderAdminPanel();
           };
-          cell.appendChild(coBtn);
+          cell.appendChild(verBtn);
+
+          const roleSel = document.createElement("select");
+          roleSel.style.height = "23px";
+          roleSel.style.fontSize = "11px";
+          roleSel.innerHTML = `
+            <option value="member" ${p.role === "member" || !p.role ? "selected" : ""}>Badge: Member</option>
+            <option value="admin" ${p.role === "admin" ? "selected" : ""}>Badge: Admin</option>
+            <option value="co_owner" ${p.role === "co_owner" ? "selected" : ""}>Badge: Co-Owner</option>
+          `;
+          roleSel.onchange = async () => {
+            await sb.rpc("owner_set_role", { p_user_id: p.id, p_role: roleSel.value });
+            await renderAdminPanel();
+          };
+          cell.appendChild(roleSel);
         }
 
-        if (p.role !== "co_owner" || isOwnerUser()) {
+        if (!isStaffRow || isOwnerUser()) {
           const banBtn = document.createElement("button");
           banBtn.className = "danger-btn";
           banBtn.textContent = p.is_banned ? "Unban User" : "Ban User (Supabase)";
@@ -1353,17 +1537,25 @@
       tr.innerHTML = `
         <td><a onclick="openWatch(${v.id})">${escapeHtml(v.title)}</a></td>
         <td>${escapeHtml(v.author_name)}</td>
+        <td>${escapeHtml(v.category || "Gaming")}</td>
         <td>${v.views || 0}</td>
-        <td></td>
+        <td style="display:flex; gap:5px;"></td>
       `;
+      const editBtn = document.createElement("button");
+      editBtn.className = "action-pill-btn";
+      editBtn.textContent = "Edit Video";
+      editBtn.onclick = () => openWatch(v.id, true);
+
       const delBtn = document.createElement("button");
       delBtn.className = "danger-btn";
-      delBtn.textContent = "Admin Delete Video";
+      delBtn.textContent = "Admin Delete";
       delBtn.onclick = async () => {
         if (!confirm(`Delete "${v.title}" as Staff?`)) return;
         await sb.rpc("admin_delete_video", { p_video_id: v.id });
         await renderAdminPanel();
       };
+
+      tr.lastElementChild.appendChild(editBtn);
       tr.lastElementChild.appendChild(delBtn);
       vBody.appendChild(tr);
     });
@@ -1375,10 +1567,12 @@
     await renderAdminPanel();
   }
 
-  /* Watch Page & Arrow Key Controls */
-  async function showWatchView(videoId) {
+  /* Watch Page, Video Editing & Arrow Key Controls */
+  async function showWatchView(videoId, autoOpenEdit = false) {
     hideAllMainViews();
     document.getElementById("watch-view").style.display = "flex";
+    document.getElementById("edit-video-drawer").style.display = "none";
+    document.getElementById("edit-vid-status").textContent = "";
 
     let vid = allVideos.find(v => v.id === videoId);
     if (!vid) {
@@ -1400,6 +1594,9 @@
     updateSubscribeButtonUI("watch-sub-btn", vid.author_name);
 
     const isVideoOwner = currentUser && vid.author_id === currentUser.id;
+    const canEditThisVideo = isVideoOwner || isStaffUser();
+
+    document.getElementById("watch-edit-btn").style.display = canEditThisVideo ? "inline-block" : "none";
     document.getElementById("watch-owner-del-btn").style.display = isVideoOwner ? "inline-block" : "none";
     document.getElementById("watch-admin-del-btn").style.display = (!isVideoOwner && isStaffUser()) ? "inline-block" : "none";
 
@@ -1426,9 +1623,82 @@
     videoEl.play().catch(() => {});
     document.getElementById("play-pause-btn").textContent = "Pause";
 
+    if (autoOpenEdit && canEditThisVideo) {
+      toggleEditVideoDrawer(true);
+    }
+
     renderWatchRelated(vid.id);
     window.scrollTo({ top: 0, behavior: "smooth" });
     await loadWatchComments(vid.id);
+  }
+
+  function toggleEditVideoDrawer(forceState = null) {
+    if (!activeVideo || !currentUser) return;
+    const isVideoOwner = activeVideo.author_id === currentUser.id;
+    if (!isVideoOwner && !isStaffUser()) return;
+
+    const drawer = document.getElementById("edit-video-drawer");
+    const shouldOpen = forceState !== null ? forceState : (drawer.style.display !== "block");
+    drawer.style.display = shouldOpen ? "block" : "none";
+    document.getElementById("edit-vid-status").textContent = "";
+
+    if (shouldOpen) {
+      document.getElementById("edit-vid-title").value = activeVideo.title || "";
+      document.getElementById("edit-vid-category").value = activeVideo.category || "Gaming";
+      document.getElementById("edit-vid-desc").value = activeVideo.description || "";
+    }
+  }
+
+  async function saveActiveVideoEdits() {
+    if (!activeVideo || !currentUser) return;
+    const isVideoOwner = activeVideo.author_id === currentUser.id;
+    if (!isVideoOwner && !isStaffUser()) return;
+
+    const newTitle = document.getElementById("edit-vid-title").value.trim();
+    const newCat = document.getElementById("edit-vid-category").value;
+    const newDesc = document.getElementById("edit-vid-desc").value.trim();
+    const statusEl = document.getElementById("edit-vid-status");
+    const btn = document.getElementById("save-vid-edit-btn");
+
+    if (!newTitle) {
+      statusEl.textContent = "Title cannot be empty.";
+      return;
+    }
+
+    btn.disabled = true;
+    statusEl.textContent = "Saving changes...";
+
+    let saveErr = null;
+    if (!isVideoOwner && isStaffUser()) {
+      const { error } = await sb.rpc("admin_edit_video", {
+        p_video_id: activeVideo.id,
+        p_title: newTitle,
+        p_category: newCat,
+        p_description: newDesc
+      });
+      saveErr = error;
+    } else {
+      const { error } = await sb.from("videos")
+        .update({ title: newTitle, category: newCat, description: newDesc })
+        .eq("id", activeVideo.id)
+        .eq("author_id", currentUser.id);
+      saveErr = error;
+    }
+
+    btn.disabled = false;
+    if (saveErr) {
+      statusEl.textContent = "Edit failed: " + saveErr.message;
+      return;
+    }
+
+    activeVideo.title = newTitle;
+    activeVideo.category = newCat;
+    activeVideo.description = newDesc;
+    document.getElementById("video-title").textContent = newTitle;
+    document.getElementById("watch-category").textContent = newCat;
+    document.getElementById("video-desc").textContent = newDesc || "No description provided.";
+    document.getElementById("edit-video-drawer").style.display = "none";
+    await refreshAllData();
   }
 
   // Arrow keys while watching: Left/Right = -5s/+5s clamped >= 0s, Up/Down = Volume +/- 5%
@@ -1595,7 +1865,7 @@
       return;
     }
     if (!isApprovedMember()) {
-      alert("Your account must be approved by the Owner or a Co-Owner before commenting.");
+      alert("Your account must be approved by Staff before commenting.");
       return;
     }
     const input = document.getElementById("comment-input");
@@ -1706,7 +1976,7 @@
       await refreshAllData();
       handleRoute();
     } else {
-      statusEl.textContent = "Verification email sent! Confirm your email, then Sign In (Owner/Co-Owner will then approve your account).";
+      statusEl.textContent = "Verification email sent! Confirm your email, then Sign In (Staff will then approve your account).";
     }
   }
 
@@ -1726,11 +1996,17 @@
     e.preventDefault();
     if (!currentUser || !isApprovedMember()) return;
 
+    const stats = getMyDailyUploadStats();
+    const statusEl = document.getElementById("upload-status");
+    if (!stats.unlimited && stats.used >= stats.limit) {
+      statusEl.textContent = `Daily upload limit reached (${stats.used}/${stats.limit} videos in 24h). Get Verified ✓ from the Owner for 15 videos/day!`;
+      return;
+    }
+
     const title = document.getElementById("vid-title").value.trim();
     const category = document.getElementById("vid-category").value;
     const description = document.getElementById("vid-desc").value.trim();
     const file = document.getElementById("vid-file").files[0];
-    const statusEl = document.getElementById("upload-status");
     const btn = document.getElementById("upload-submit-btn");
     if (!file) return;
 
@@ -1752,7 +2028,12 @@
     }]).select().single();
 
     btn.disabled = false;
-    if (dbErr) { statusEl.textContent = "Database error: " + dbErr.message; return; }
+    if (dbErr) {
+      statusEl.textContent = dbErr.message.includes("row-level security")
+        ? `Daily upload limit reached (${stats.limit} videos per 24h).`
+        : "Database error: " + dbErr.message;
+      return;
+    }
 
     statusEl.textContent = "";
     document.getElementById("upload-form").reset();
